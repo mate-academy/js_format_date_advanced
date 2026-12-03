@@ -33,9 +33,7 @@ function formatDate(date, fromFormat, toFormat) {
 
   if (toDateYearDigits !== fromDateYearDigits) {
     if (fromDateYearDigits === 2) {
-      const currentYear = new Date().getFullYear();
-
-      year = (currentYear % 100 >= +year ? '20' : '19') + year;
+      year = (+year < 30 ? '20' : '19') + year;
     } else {
       year = year.slice(-2);
     }
