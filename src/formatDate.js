@@ -39,7 +39,7 @@ function formatDate(date, fromFormat, toFormat) {
 
   if (Object.hasOwn(dateFrom, 'YYYY')) {
     if (Object.hasOwn(dateTo, 'YY')) {
-      dateTo.YY = dateFrom.YYYY % 100;
+      dateTo.YY = dateFrom.YYYY.slice(2);
     } else {
       dateTo.YYYY = dateFrom.YYYY;
     }
