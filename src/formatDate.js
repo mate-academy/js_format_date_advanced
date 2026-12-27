@@ -14,14 +14,12 @@ const CENTURY_2000 = '20';
  * @returns {string}
  */
 function formatDate(date, fromFormat, toFormat) {
-  const separator = fromFormat[1];
+  const separator = fromFormat[fromFormat.length - 1];
   const parts = date.split(separator);
   const values = {};
 
-  fromFormat.forEach((token, index) => {
-    if (index % 2 === 0) {
-      values[token[0]] = parts[index / 2];
-    }
+  fromFormat.slice(0, -1).forEach((token, index) => {
+    values[token[0]] = parts[index];
   });
 
   const year = values.Y;
@@ -34,7 +32,9 @@ function formatDate(date, fromFormat, toFormat) {
     values.Y = century + year;
   }
 
-  return toFormat.map((token) => {
+  const outputSeparator = toFormat[toFormat.length - 1];
+
+  return toFormat.slice(0, -1).map((token) => {
     if (token === 'YYYY') {
       return values.Y.padStart(FULL_YEAR_LENGTH, '0');
     }
@@ -43,12 +43,8 @@ function formatDate(date, fromFormat, toFormat) {
       return values.Y.slice(-SHORT_YEAR_LENGTH);
     }
 
-    if (token === 'DD' || token === 'MM') {
-      return values[token[0]].padStart(SHORT_YEAR_LENGTH, '0');
-    }
-
-    return token;
-  }).join('');
+    return values[token[0]].padStart(SHORT_YEAR_LENGTH, '0');
+  }).join(outputSeparator);
 }
 
 module.exports = formatDate;
