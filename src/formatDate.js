@@ -1,45 +1,54 @@
 'use strict';
 
-const PART_LENGTH = 2;
+const YEAR_PIVOT = 30;
 const FULL_YEAR_LENGTH = 4;
 const SHORT_YEAR_LENGTH = 2;
+const CENTURY_1900 = '19';
+const CENTURY_2000 = '20';
 
 /**
  * @param {string} date
- * @param {string} fromFormat
- * @param {string} toFormat
+ * @param {string[]} fromFormat
+ * @param {string[]} toFormat
  *
  * @returns {string}
  */
 function formatDate(date, fromFormat, toFormat) {
-  const separators = ['-', '.', '/', ' '];
-  const separator = separators.find(char => date.includes(char));
+  const separator = fromFormat[1];
   const parts = date.split(separator);
-  const fromParts = fromFormat.split('-');
   const values = {};
 
-  fromParts.forEach((part, index) => {
-    values[part] = parts[index];
+  fromFormat.forEach((token, index) => {
+    if (index % 2 === 0) {
+      values[token[0]] = parts[index / 2];
+    }
   });
 
-  const day = values.DD || values.D;
-  const month = values.MM || values.M;
-  const year = values.YYYY || values.YY;
-  const normalized = {
-    D: String(Number(day)),
-    DD: day.padStart(PART_LENGTH, '0'),
-    M: String(Number(month)),
-    MM: month.padStart(PART_LENGTH, '0'),
-    YY: year.slice(-SHORT_YEAR_LENGTH),
-    YYYY: year.length === SHORT_YEAR_LENGTH
-      ? `20${year}`
-      : year.padStart(FULL_YEAR_LENGTH, '0'),
-  };
+  const year = values.Y;
 
-  return toFormat
-    .split('-')
-    .map(part => normalized[part])
-    .join(separator);
+  if (year.length === SHORT_YEAR_LENGTH) {
+    const century = Number(year) <= YEAR_PIVOT
+      ? CENTURY_2000
+      : CENTURY_1900;
+
+    values.Y = century + year;
+  }
+
+  return toFormat.map((token) => {
+    if (token === 'YYYY') {
+      return values.Y.padStart(FULL_YEAR_LENGTH, '0');
+    }
+
+    if (token === 'YY') {
+      return values.Y.slice(-SHORT_YEAR_LENGTH);
+    }
+
+    if (token === 'DD' || token === 'MM') {
+      return values[token[0]].padStart(SHORT_YEAR_LENGTH, '0');
+    }
+
+    return token;
+  }).join('');
 }
 
 module.exports = formatDate;
