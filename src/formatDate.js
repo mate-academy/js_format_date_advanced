@@ -27,7 +27,7 @@ function formatDate(date, fromFormat, toFormat) {
   const year = values.Y;
 
   if (year.length === SHORT_YEAR_LENGTH) {
-    const century = Number(year) <= YEAR_PIVOT
+    const century = Number(year) < YEAR_PIVOT
       ? CENTURY_2000
       : CENTURY_1900;
 
